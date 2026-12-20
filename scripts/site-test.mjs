@@ -85,3 +85,31 @@ assert.match(read('_headers'),/connect-src 'self' https:\/\/formspree.io/);
 const bundle=read('app.js');
 assert(bundle.includes('https://formspree.io/f/xqpbypbj')&&bundle.includes('https://formspree.io/f/xvkrwkaa'));
 console.log('Shareable pages, structured data, sitemap and address routing passed.');
+
+// "Could I learn for free?" gives an answer for every combination, and the key rules hold.
+const {fundingAnswer,freeQuestions}=new Function(src('eligibility.js')+';return {fundingAnswer,freeQuestions}')();
+const options=Object.fromEntries(freeQuestions.map(([k,,o])=>[k,o.map(([v])=>v)]));
+let combos=0;
+for(const live of options.live)for(const age of options.age)for(const work of options.work)for(const course of options.course)for(const quals of options.quals){
+ const r=fundingAnswer({live,age,work,course,quals});combos++;
+ assert(['free','maybe','fee'].includes(r.verdict)&&r.headline&&r.reasons.length,[live,age,work,course,quals].join());
+}
+const answer=(a)=>fundingAnswer({live:'yes',age:'24plus',work:'high',course:'level2',quals:'l2',...a}).verdict;
+assert.equal(answer({live:'no'}),'fee');
+assert.equal(answer({age:'under19'}),'free');
+assert.equal(answer({course:'basics'}),'free');
+assert.equal(answer({work:'out'}),'free');
+assert.equal(answer({work:'low'}),'free');
+assert.equal(answer({quals:'none'}),'free');
+assert.equal(answer({}),'fee');
+assert.equal(answer({course:'level3',age:'19-23',quals:'l2'}),'free');
+assert.equal(answer({course:'level3',age:'19-23',quals:'l3'}),'fee');
+assert.equal(answer({course:'level3',work:'low',quals:'l3'}),'maybe');
+assert.equal(answer({course:'level3',quals:'l3'}),'fee');
+assert.equal(answer({course:'community',work:'out'}),'maybe');
+assert.equal(answer({course:'community'}),'fee');
+assert.match(read('free.html'),/<title>Could I learn for free\? · Handwork<\/title>/);
+assert.deepEqual(pageOf('/free'),{page:'free'});
+const july=report('2027-07-01');
+assert.match(july.out,/Funding rules/);
+console.log('Free-course check: '+combos+' answer combinations, funding rules and review reminder passed.');

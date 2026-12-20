@@ -244,3 +244,5 @@ dialog:has(.film){width:min(810px,96vw)}
 .panel textarea{resize:vertical;min-height:7em}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #sendform .fill{margin-top:22px}
+.choices{border:0;padding:0;margin:20px 0 0}.choices legend{font-weight:600;margin-bottom:8px;padding:0}.choices label{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:0;padding:11px 13px;border:1px solid #cbc9bf;border-radius:8px;cursor:pointer;line-height:1.35}.choices label+label{margin-top:7px}.choices input{width:19px;height:19px;flex:0 0 19px;margin:1px 0;accent-color:var(--ink)}.choices label:has(input:checked){border-color:var(--ink);background:#f4f3ec}.invitation button{display:inline}
+#freeform .fill{margin-top:24px}

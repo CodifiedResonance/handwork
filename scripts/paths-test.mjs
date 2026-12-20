@@ -22,7 +22,8 @@ assert.equal(districtOf(course('garden-design-level-1-certificate-12-jan-2027'))
 assert.equal(districtOf({loc:'Shipley College, Saltaire'}),'Bradford');
 assert.equal(districtOf(course('joint')),'');
 assert(courses.every(c=>c.loc==='Online'||requestAreas.includes(districtOf(c))));
-assert.deepEqual(courses.filter(c=>matchesLocation(c,{place:'Bradford'})).map(c=>c.loc),['Saltaire, Bradford district']);
+assert.deepEqual(courses.filter(c=>matchesLocation(c,{place:'Bradford'})).map(c=>c.loc).sort(),['Saltaire, Bradford district','Trinity Green, Bradford']);
+for(const area of requestAreas)assert(courses.some(c=>matchesLocation(c,{place:area})),'no course in '+area);
 assert(courses.filter(c=>matchesLocation(c,{delivery:'Online'})).every(c=>c.loc==='Online'));
 assert(!courses.some(c=>matchesLocation(c,{delivery:'In person'})&&c.loc==='Online'));
 assert.equal(pathCourses(p('shelf'),{},course).more[0].start,'2027-02-06');

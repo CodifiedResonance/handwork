@@ -26,6 +26,10 @@ Courses, skill paths, requests, How it works and Privacy each have their own add
 
 Who runs Handwork, an optional contact email and the two Formspree forms live in src/site.js. The provider form takes enquiries from colleges and tutors (local demand, filling places, running a requested class). The learner form takes suggestions, corrections and optional "email me if this class runs" sign-ups, which are kept apart from the anonymous request counts. The Content-Security-Policy in src/_headers allows formspree.io for these.
 
+## Could I learn for free?
+
+`/free` asks five questions (lives in West Yorkshire, age, work situation, kind of course, highest qualification) and gives a likely answer from the West Yorkshire Combined Authority's Adult Skills Fund rules. The logic is `fundingAnswer` in src/eligibility.js and runs entirely in the browser; nothing is sent. `fundingYear` in src/data.js records which year's rules it follows (currently August 2026 to July 2027), and `npm run review` reminds you 45 days before that year ends.
+
 ## Searches that find nothing
 
 When a search matches no course at all, the browser sends the cleaned search words to `/searches` once per visit. The Worker counts them by day in the `search_misses` table and deletes counts after 12 months. Nothing about the searcher is stored. To see what people are looking for:
