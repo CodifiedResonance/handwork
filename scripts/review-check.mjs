@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 const src=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
 const tickets=JSON.parse(src('tickets.json'));
-const {catalog,reviewDays,onlineReviewDays}=new Function('tickets',src('choices.js')+'\n'+src('data.js')+'\nreturn {catalog,reviewDays,onlineReviewDays}')(tickets);
+const {catalog,reviewDays,onlineReviewDays,fundingYear}=new Function('tickets',src('choices.js')+'\n'+src('data.js')+'\nreturn {catalog,reviewDays,onlineReviewDays,fundingYear}')(tickets);
 
 const day=86400000;
 const now=process.env.REVIEW_NOW?Date.parse(process.env.REVIEW_NOW):Date.now();
@@ -34,8 +34,11 @@ const used=new Set(catalog.filter(c=>c.bookable).map(c=>c.id));
 const stale=tickets.filter(t=>Date.parse(t.deadline)<=now);
 const orphans=tickets.filter(t=>!used.has(t.group));
 
+const funding=[];
+if(endOf(fundingYear.ends)-now<45*day)funding.push('The free-course check uses Adult Skills Fund rules for '+fundingYear.label+', which end '+show(endOf(fundingYear.ends))+'. Check the new rules and update `fundingYear` in `src/data.js` and the questions in `src/eligibility.js`.');
 const sections=[
  ['Hidden from the site now',hidden],
+ ['Funding rules',funding],
  ['Due for review',due],
  ['Running out of ticket dates',tickets_],
  ['Listings ending soon',ending],

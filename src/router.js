@@ -7,13 +7,13 @@ function pathOf(name){
  if(name==='detail'||name==='expired')return '/courses/'+encodeURIComponent(routeCourse);
  if(name.startsWith('path:'))return '/paths/'+encodeURIComponent(name.slice(5));
  return {paths:'/paths',about:'/about',privacy:'/privacy',saved:'/saved',journey:'/journey',planning:'/journey',
-  providers:'/providers',suggest:'/suggest',requestList:'/course-requests',requestLoading:'/course-requests',requestFailed:'/course-requests',requestAuth:'/course-requests'}[name]||null
+  providers:'/providers',suggest:'/suggest',free:'/free',freeResult:'/free',requestList:'/course-requests',requestLoading:'/course-requests',requestFailed:'/course-requests',requestAuth:'/course-requests'}[name]||null
 }
 function pageOf(pathname){
  const [,first='',second='']=pathname.split('/').map(part=>{try{return decodeURIComponent(part)}catch{return ''}});
  if(first==='courses'&&second)return {page:'course',id:second};
  if(first==='paths')return second?{page:'path',id:second}:{page:'paths'};
- return {page:{providers:'providers',suggest:'suggest',about:'about',privacy:'privacy',saved:'saved',journey:'journey','course-requests':'requests'}[first]||'home'}
+ return {page:{free:'free',providers:'providers',suggest:'suggest',about:'about',privacy:'privacy',saved:'saved',journey:'journey','course-requests':'requests'}[first]||'home'}
 }
 function syncUrl(name){
  const path=pathOf(name);
@@ -34,7 +34,7 @@ async function openPage(pathname,firstLoad){
   if(!find(id)&&firstLoad)await firstLoad;
   return details(id)
  }
- const open={path:()=>showPath(id),paths:()=>showPaths(),providers:()=>providerForm(),suggest:()=>learnerForm(),about,privacy,saved:shortlist,journey:startJourney,requests:()=>loadDemand()}[page];
+ const open={path:()=>showPath(id),paths:()=>showPaths(),free:freeCheck,providers:()=>providerForm(),suggest:()=>learnerForm(),about,privacy,saved:shortlist,journey:startJourney,requests:()=>loadDemand()}[page];
  if(open)open();else if(dialog.open)dialog.close()
 }
 function startRouter(){
