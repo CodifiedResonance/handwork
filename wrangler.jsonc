@@ -8,10 +8,13 @@
   "binding":"ASSETS",
   // Addresses the app handles itself (such as directory courses) fall back to the board.
   "not_found_handling":"single-page-application",
-  // These always reach the Worker, never the page fallback.
-  "run_worker_first":["/bicycle-repair/repair.mp4","/requests","/searches","/health","/tickets","/feed/*"]
+  // Parked: every request reaches the Worker, which returns 404.
+  // When unparking, restore: ["/bicycle-repair/repair.mp4","/requests","/searches","/health","/tickets","/feed/*"]
+  "run_worker_first":true
  },
- // Refresh course directories and ticket pages every two hours (see src/sources.js).
- "triggers":{"crons":["17 */2 * * *"]},
+ // Parked: no scheduled refresh. When unparking, restore ["17 */2 * * *"] (see src/sources.js).
+ "triggers":{"crons":[]},
+ // Parked: "true" makes every address return 404. Set to "false" to bring the site back.
+ "vars":{"PAUSED":"true"},
  "d1_databases":[{"binding":"DB","migrations_dir":"drizzle"}]
 }

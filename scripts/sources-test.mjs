@@ -57,5 +57,14 @@ assert.equal(blind.tickets,'failed: No ticket page could be read');
 h=bySource(await health());
 assert.equal(h.tickets.error,'No ticket page could be read');
 
+// Parked: every address is a 404 and the scheduled refresh does nothing.
+const parkedEnv={DB,PAUSED:'true'};
+for(const path of ['/','/courses/joint','/health','/feed/leeds','/requests']){
+ const res=await worker.fetch(new Request('https://handwork.uk'+path),parkedEnv);
+ assert.equal(res.status,404,path);
+}
+let ran=false;await worker.scheduled({},parkedEnv,{waitUntil:()=>{ran=true}});
+assert.equal(ran,false);
+
 Date.now=realNow;globalThis.fetch=realFetch;
 console.log('Scheduled refresh, saved copies, failure handling and source health passed.');
