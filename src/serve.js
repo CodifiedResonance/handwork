@@ -8,6 +8,7 @@ async function prepareDB(db){
 }
 export default {async fetch(request,env){
  const path=new URL(request.url).pathname;
+ if(path==='/bicycle-repair/repair.mp4')return filmResponse(request,env.ASSETS);
  if(path==='/requests'||path==='/health'){
   try{await prepareDB(env.DB)}
   catch{return Response.json({error:'Storage unavailable'},{status:503})}
@@ -18,3 +19,21 @@ export default {async fetch(request,env){
  if(path.startsWith('/feed/'))return feed(path.slice(6));
  return env.ASSETS.fetch(request)
 }};
+
+// Honour single byte ranges even when static storage serves the entire movie.
+async function filmResponse(request,assets){
+ const range=request.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/i);
+ if(request.method!=='GET'||!range||(!range[1]&&!range[2]))return assets.fetch(request);
+ const response=await assets.fetch(request);
+ if(response.status!==200||request.headers.has('If-Range'))return response;
+ const bytes=await response.arrayBuffer(), size=bytes.byteLength;
+ const start=range[1]?Number(range[1]):Math.max(0,size-Number(range[2]));
+ const end=range[1]&&range[2]?Math.min(size-1,Number(range[2])):size-1;
+ if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+ const headers=new Headers(response.headers);
+ headers.delete('Content-Encoding');
+ headers.set('Accept-Ranges','bytes');
+ headers.set('Content-Range',`bytes ${start}-${end}/${size}`);
+ headers.set('Content-Length',String(end-start+1));
+ return new Response(new Uint8Array(bytes,start,end-start+1),{status:206,headers})
+}

@@ -53,3 +53,13 @@ for(const budget of [0,20,71,72,76.55,150,200,600]){
 }
 console.log('Passed 320 plan combinations, closures, expiry and budget tests.');
 Date.now=oldNow;
+
+{
+ const worker=(await import('../worker/index.js')).default;
+ const ASSETS={fetch:async()=>new Response('0123456789')};
+ for(const [range,status,body] of [['0-',206,'0123456789'],['3-5',206,'345'],['-2',206,'89'],['9-12',206,'9'],['10-',416,'']]){
+  const result=await worker.fetch(new Request('https://handwork.uk/bicycle-repair/repair.mp4',{headers:{Range:'bytes='+range}}),{ASSETS});
+  assert.equal(result.status,status);
+  assert.equal(await result.text(),body);
+ }
+}

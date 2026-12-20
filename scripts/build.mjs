@@ -22,5 +22,5 @@ fs.writeFileSync(out+'/repair.mp4',movie);
 fs.copyFileSync(player+'/cover.jpg',out+'/cover.jpg');
 const html=fs.readFileSync(player+'/index.html','utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/);
-fs.writeFileSync(out+'/player.js',script[1]);
+fs.writeFileSync(out+'/player.js',script[1].replace("source='repair.mp4'","source='repair.mp4?v=2'"));
 fs.writeFileSync(out+'/index.html',html.replace(script[0],'<script src="player.js"></script>'));
