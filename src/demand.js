@@ -1,5 +1,5 @@
 let requestState={mine:[],groups:[]};
-let requestSeq=0;
+let requestSeq=0,lastRequest=null;
 async function requestCall(method='GET',payload){
  const r=await fetch('/requests',{method,headers:{'Content-Type':'application/json','X-Handwork':'request'},body:payload?JSON.stringify(payload):undefined,cache:'no-store',signal:AbortSignal.timeout(13000)});
  if(r.status===401)return null;
@@ -72,6 +72,7 @@ async function changeRequest(method,value){
   const data=await requestCall(method,value);
   if(seq!==requestSeq||!dialog.open||!note.isConnected)return;
   if(!data)return demandGate();
+  lastRequest=method==='POST'?value:null;
   requestList(method==='POST'?'You’re counted for '+value.skill.toLowerCase()+' in '+value.area+'.':'Request withdrawn.')
  }catch{
   submit.disabled=false;note.textContent='We couldn’t confirm the change. Check your requests before trying again.'
@@ -82,15 +83,16 @@ function budgetSummary(g){
 }
 function requestList(message=''){
  const {mine,groups}=requestState;
+ const lastSaved=message&&lastRequest?mine.findIndex(m=>m.skill===lastRequest.skill):-1;
  const own=mine.map((m,i)=>{
   const group=groups.find(g=>sameClass(g,m));
-  return '<div class="requestcard"><strong>'+esc(m.skill)+'</strong><p>'+esc(m.area+' · '+m.slot+' · '+(m.budget===0?'Free only':'Up to '+gbp(m.budget)))+'</p><small>'+(group?group.total+' requests':'Counted · Fewer than 5 requests')+' · Expires '+date(ukDay(m.expires))+'</small><div class=actions>'+btn('editRq','Edit','outline',i)+btn('withdrawRq','Withdraw','text',i)+'</div></div>'
+  return '<div class="requestcard"><strong>'+esc(m.skill)+'</strong><p>'+esc(m.area+' · '+m.slot+' · '+(m.budget===0?'Free only':'Up to '+gbp(m.budget)))+'</p><small>'+(group?group.total+' requests':'Counted · Fewer than 5 requests')+' · Expires '+date(ukDay(m.expires))+'</small><div class=actions>'+btn('editRq','Edit','outline',i)+btn('withdrawRq','Withdraw','text',i)+btn('notifyRq','Email me if it runs','text',i)+'</div></div>'
  }).join('');
  const listed=groups.map((g,i)=>{
   const joined=mine.some(m=>sameClass(g,m)),ready=g.total>=targetCount;
-  return '<div class=requestcard><div class=rq-head><strong>'+esc(g.skill)+'</strong><b>'+g.total+' requests</b></div><p>'+esc(g.area+' · '+g.slot)+'</p><progress max="12" value="'+Math.min(g.total,12)+'" aria-label="Requests towards a group of twelve"></progress><small>'+(ready?'Ready for a provider':(12-g.total)+' more to reach 12')+'</small>'+(budgetSummary(g)?'<p class=note>'+budgetSummary(g)+'</p>':'')+'<div class=actions>'+(ready?btn('briefRq','Provider summary','outline',i):'')+(joined?'<span class=note>You’re in this group</span>':btn('joinRq','Join this group','text',i))+'</div></div>'
+  return '<div class=requestcard><div class=rq-head><strong>'+esc(g.skill)+'</strong><b>'+g.total+' requests</b></div><p>'+esc(g.area+' · '+g.slot)+'</p><progress max="12" value="'+Math.min(g.total,12)+'" aria-label="Requests towards a group of twelve"></progress><small>'+(ready?'Ready for a provider':(12-g.total)+' more to reach 12')+'</small>'+(budgetSummary(g)?'<p class=note>'+budgetSummary(g)+'</p>':'')+'<div class=actions>'+(ready?btn('briefRq','Provider summary','outline',i):'')+(joined?'<span class=note>You’re in this group</span>':btn('joinRq','Join this group','text',i))+btn('askGroup','I could run this','text',i)+'</div></div>'
  }).join('');
- modal('<div class=eyebrow>West Yorkshire</div>'+title('Course requests')+(message?'<p class=success role=status>'+esc(message)+'</p>':'')+'<p>Missing a class at the right time or price? Request it here. At 12 matching requests, we prepare a summary to take to a provider.</p>'+btn('newRq','Request a course','primary fill')+(own?'<h3>Your requests</h3>'+own:'')+'<h3>Local groups</h3>'+(listed||'<p>No group has reached five requests yet.</p>')+'<p class=note>We group requests by skill, district and time. Totals appear from five requests. Budget counts can overlap. No one is committed to attending or paying.</p>','requestList')
+ modal('<div class=eyebrow>West Yorkshire</div>'+title('Course requests')+(message?'<p class=success role=status>'+esc(message)+'</p>'+(lastSaved>=0?'<p class=note>Want to hear if this class is arranged? '+btn('notifyRq','Email me if it runs','text',lastSaved)+'</p>':''):'')+'<p>Missing a class at the right time or price? Request it here. At 12 matching requests, we prepare a summary to take to a provider.</p>'+btn('newRq','Request a course','primary fill')+(own?'<h3>Your requests</h3>'+own:'')+'<h3>Local groups</h3>'+(listed||'<p>No group has reached five requests yet.</p>')+'<p class=note>Run courses in West Yorkshire? '+btn('providers','Work with Handwork','text')+'</p>'+'<p class=note>We group requests by skill, district and time. Totals appear from five requests. Budget counts can overlap. No one is committed to attending or paying.</p>','requestList')
 }
 function withdrawRequest(m){
  modal(title('Withdraw your request?')+'<p>'+esc(m.skill+' · '+m.area+' · '+m.slot)+'</p><p>Your request will be deleted and removed from the group total.</p><div class=actions><button id=rq-submit class=primary>Withdraw</button>'+btn('requests','Keep request','outline')+'</div><p role=status id=rq-message></p>','withdraw');
@@ -98,6 +100,14 @@ function withdrawRequest(m){
 }
 function providerSummary(g){
  const text=[g.skill+' in '+g.area+' · '+g.slot,'Handwork · '+date(ukDay(Date.now())),g.total+' requests for a local '+g.skill.toLowerCase()+' course. Preferred time is '+g.slot+'.',budgetSummary(g)?'Maximum fees reported by the group (counts overlap)\n'+budgetSummary(g):'No price band has enough responses to share.','Could you offer a session? Please include possible dates, capacity, the full cost including materials and any funded places.','These are expressions of interest. No places have been booked.'].join('\n\n');
- modal('<div class=eyebrow>Local demand</div>'+title('Provider summary')+'<p>Copy this to discuss a class with a local provider. Nothing is sent automatically.</p><textarea id=rq-brief aria-label="Provider summary" rows=13 readonly>'+esc(text)+'</textarea><div class=actions><button id=copyRq class=primary>Copy summary</button>'+btn('requests','Back','outline')+'</div><p id=rq-copy role=status class=note></p>','brief');
+ modal('<div class=eyebrow>Local demand</div>'+title('Provider summary')+'<p>Copy this to discuss a class with a local provider. Nothing is sent automatically.</p><textarea id=rq-brief aria-label="Provider summary" rows=13 readonly>'+esc(text)+'</textarea><div class=actions><button id=copyRq class=primary>Copy summary</button>'+btn('askGroup','I’m a provider','outline',requestState.groups.indexOf(g))+btn('requests','Back','text')+'</div><p id=rq-copy role=status class=note></p>','brief');
  $('copyRq').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('rq-copy').textContent='Copied.'}catch{$('rq-brief').select();$('rq-copy').textContent='Text selected. Use your device’s Copy command.'}}
+}
+
+function demandText(g){
+ return g.skill+' in '+g.area+' · '+g.slot+' · '+g.total+' requests'+(budgetSummary(g)?' · '+budgetSummary(g):'')+' · checked '+date(ukDay(Date.now()))
+}
+function askAboutGroup(g){
+ if(!g)return providerForm();
+ providerForm({course:g.skill,area:g.area,interest:providerInterests[2],demand:demandText(g)})
 }

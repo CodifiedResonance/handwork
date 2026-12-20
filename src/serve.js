@@ -9,11 +9,12 @@ async function prepareDB(db){
 export default {async fetch(request,env){
  const path=new URL(request.url).pathname;
  if(path==='/bicycle-repair/repair.mp4')return filmResponse(request,env.ASSETS);
- if(path==='/requests'||path==='/health'){
+ if(path==='/requests'||path==='/health'||path==='/searches'){
   try{await prepareDB(env.DB)}
   catch{return Response.json({error:'Storage unavailable'},{status:503})}
   if(path==='/health')return Response.json({status:'ready',service:'handwork'},{headers:{'Cache-Control':'no-store'}});
-  return handleRequests(request,env)
+  if(path==='/searches')return handleSearches(request,env);
+ return handleRequests(request,env)
  }
  if(path==='/tickets')return ticketFeed();
  if(path.startsWith('/feed/'))return feed(path.slice(6));
