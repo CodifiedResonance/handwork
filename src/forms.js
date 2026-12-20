@@ -12,7 +12,7 @@ const providerInterests=['See local demand for a course','Fill places on a cours
 function providerForm(prefill={}){
  modal('<div class=eyebrow>For course providers</div>'+title('Work with Handwork')+
   '<p>Handwork counts how many people in each West Yorkshire district want a practical class, when they could attend and what they could pay. Colleges, community groups and tutors can use that to fill places or plan a new class.</p>'+
-  '<p>Tell us what you’re looking for. Drew will reply by email. Nothing you send here is published.</p>'+
+  '<p>Tell us what you’re looking for and we’ll reply by email. Nothing you send here is published.</p>'+
   '<form id=sendform>'+formHidden({_subject:'Handwork provider enquiry'+(prefill.course?' · '+prefill.course:''),form:'provider',page:location.href,demand:prefill.demand})+trap+
   formField('organisation','Organisation','required maxlength=120 autocomplete=organization',prefill.organisation)+
   formField('name','Your name','required maxlength=80 autocomplete=name')+
@@ -25,7 +25,7 @@ function providerForm(prefill={}){
   (prefill.demand?'<p class=note>We’ll include the current request totals for this group.</p>':'')+
   '<button class="primary fill" id=send>Send enquiry</button><div class=warning role=status id=sendnote></div></form>'+
   btn('requests','See current course requests','text'),'providers');
- watchSend('Thanks. Your enquiry has reached Handwork and Drew will reply by email.')
+ watchSend('Thanks. Your enquiry has reached the Handwork team and we’ll reply by email.')
 }
 
 // mode: 'suggest' (a missing course or a change), 'correction' (from a course) or 'notify' (after a request).

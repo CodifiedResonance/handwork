@@ -36,9 +36,13 @@ async function checkTickets(){
  await Promise.all([run(),run(),run()]);
  const d={at:Date.now(),list,partial:list.some(t=>t.state==='unknown')};memory.set('tickets',d);return d;
 }
-export async function ticketFeed(){
+// Same order as directories: this isolate's copy, then the scheduled refresh's copy
+// (up to three hours old, or 30 minutes if some pages couldn't be checked), then a live check.
+export async function ticketFeed(store){
  const cached=memory.get('tickets');
  if(cached&&Date.now()-cached.at<(cached.partial?300000:1800000))return Response.json(cached);
- ticketRun??=checkTickets().finally(()=>ticketRun=null);
+ const saved=await store?.read('tickets').catch(()=>null);
+ if(saved&&Date.now()-saved.at<(saved.partial?1800000:3*3600000)){memory.set('tickets',saved);return Response.json(saved)}
+ ticketRun??=checkTickets().then(async d=>{if(!d.list.length||d.list.some(t=>t.state!=='unknown'))await store?.save('tickets',d).catch(()=>{});return d}).finally(()=>ticketRun=null);
  return Response.json(await ticketRun);
 }

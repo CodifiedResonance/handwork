@@ -1,0 +1,33 @@
+name: Source health
+# Every morning, check that the scheduled refresh is reading the course directories and
+# ticket pages. Opens (or updates) one issue labelled source-alert, and closes it when all is well.
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Check /health
+        run: node scripts/health-check.mjs > health.md
+      - name: Open, update or close the alert issue
+        run: |
+          gh label create source-alert --color B60205 --description "A course source stopped updating" --force
+          issue=$(gh issue list --label source-alert --state open --json number --jq '.[0].number')
+          if [ -s health.md ]; then
+            if [ -n "$issue" ]; then gh issue edit "$issue" --body-file health.md
+            else gh issue create --title "Handwork course sources need attention" --label source-alert --body-file health.md; fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All course sources are updating again."
+          fi

@@ -11,5 +11,7 @@
   // These always reach the Worker, never the page fallback.
   "run_worker_first":["/bicycle-repair/repair.mp4","/requests","/searches","/health","/tickets","/feed/*"]
  },
+ // Refresh course directories and ticket pages every two hours (see src/sources.js).
+ "triggers":{"crons":["17 */2 * * *"]},
  "d1_databases":[{"binding":"DB","migrations_dir":"drizzle"}]
 }

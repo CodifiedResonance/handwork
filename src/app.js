@@ -38,9 +38,9 @@ function data(){
  if(d){if(now-d.at<48*hour)rows.push(...d.list)}
  else if(now-checkedAt<48*hour)rows.push(...initial.filter(c=>c.source===source.title));
  }
- rows=rows.map(c=>listing(c,now)).filter(Boolean).map(enrich)
+ rows=groupRuns(rows.map(c=>listing(c,now)).filter(Boolean).map(enrich))
 }
-const find=id=>rows.find(c=>c.id===id);
+const find=id=>rows.find(c=>c.id===id||c.runs?.some(r=>r.id===id));
 const cost=c=>({free:'Free',donation:'Donation',vol:'Volunteer',fund:'Free if eligible',askfund:'Funding available',check:'Check price'}[c.fee]||gbp(c.fee));
 const priceRank=c=>({free:0,donation:1,vol:1,fund:2,askfund:3,check:9999}[c.fee]??c.fee);
 const image=c=>{
@@ -51,7 +51,7 @@ const image=c=>{
 const info=(ic,str)=>'<div class="info">'+icon(ic)+'<span>'+esc(str)+'</span></div>';
 const label=c=>'<span class="tag '+(c.fee==='free'?'free':['askfund','fund'].includes(c.fee)?'fund':'')+'">'+cost(c)+'</span>';
 const btn=(act,txt,cl='',id='',day='')=>'<button class="'+cl+'" data-action="'+act+'" data-id="'+esc(id)+'"'+(day?' data-day="'+esc(day)+'"':'')+'>'+txt+'</button>';
-const card=c=>'<article class=card>'+image(c)+label(c)+'<button data-action=save data-id="'+esc(c.id)+'" aria-label="'+(saved[c.id]?'Remove ':'Save ')+esc(c.title)+'" aria-pressed="'+!!saved[c.id]+'" class="mark '+(saved[c.id]?'on':'')+'">'+icon('save')+'</button><div class=cardbody><div class=eyebrow>'+esc(c.cat)+' · '+esc(availability(c))+'</div><h3>'+btn('detail',esc(c.title),'',c.id)+'</h3><p class=provider>'+esc(c.provider)+'</p>'+info('pin',c.loc)+info('clock',c.length+(c.start?'':' · '+c.schedule))+(c.start?info('calendar',date(c.start)+' · '+c.schedule):'')+'</div></article>';
+const card=c=>'<article class=card>'+image(c)+label(c)+'<button data-action=save data-id="'+esc(c.id)+'" aria-label="'+(saved[c.id]?'Remove ':'Save ')+esc(c.title)+'" aria-pressed="'+!!saved[c.id]+'" class="mark '+(saved[c.id]?'on':'')+'">'+icon('save')+'</button><div class=cardbody><div class=eyebrow>'+esc(c.cat)+' · '+esc(availability(c))+'</div><h3>'+btn('detail',esc(c.title),'',c.id)+'</h3><p class=provider>'+esc(c.provider)+'</p>'+info('pin',c.loc)+info('clock',c.length+(c.start?'':' · '+c.schedule))+(c.start?info('calendar',date(c.start)+(c.runs?' + '+(c.runs.length-1)+' more':'')+' · '+c.schedule):'')+'</div></article>';
 const choices={
  fee:['Price','Any price','Free courses & activities','Funding available','Paid courses','Check with provider','Donation','Free or funded'],
  type:['Learning format','Any format','Taster','Workshop','Course','Qualification','Volunteering','Guide'],
@@ -108,7 +108,7 @@ function shortlist(){
 function details(id,day){
  routeCourse=id;
  if(view!=='detail')suggestedDay=view==='journey'||view.startsWith('path:')?day:undefined;
- data();const c=find(id);const old=saved[id]||openCourse;
+ data();const c=find(id);if(c&&c.id!==id)id=routeCourse=c.id;const old=saved[id]||openCourse;
  if(view!=='detail')last=view;
  if(!c){
   const prior=old?.id===id?old:catalog.find(x=>x.id===id);
@@ -135,7 +135,7 @@ function details(id,day){
  const note=c.provider===recycle&&c.bookable?' Adult workshop. '+(c.id==='shelf'?'':'Tools supplied. '):'';
  const target=tutorial?'https://www.youtube.com/watch?v='+tutorial[0]:c.url;
  const button=tutorial?'Watch lesson':c.schedule==='At your own pace'?'Open guide':c.provider===lcb?'Check next intake':c.start?'Check places':'View at provider';
- modal(image(c)+label(c)+'<div class=eyebrow>'+esc(c.cat+' · '+c.type+' · '+availability(c))+'</div>'+title(c.title)+'<p>'+esc(c.provider)+'</p>'+info('pin',c.loc)+info('clock',c.length+' · '+c.schedule)+(c.start&&!c.bookable?info('calendar',date(c.start)+(c.end&&c.end!==c.start?' – '+date(c.end):'')):'')+'<h3>What you’ll do</h3><p>'+esc(c.desc)+'</p><p>'+esc(c.note+note)+'</p>'+(c.original?'<p class=note>Provider title · '+esc(c.original)+'</p>':'')+(c.bookable?booking(c):'<div class=note>'+esc(ref)+' · Confirm dates, fees and places with '+esc(c.provider)+'.</div>')+'<div class=actions>'+(c.bookable?'':'<a class=primary target="_blank" rel="noopener noreferrer" href="'+esc(target)+'">'+button+'</a>')+btn('save',icon(saved[id]?'check':'save')+(saved[id]?'Saved':'Save'),'outline',id)+'</div>'+alternate+'<p class=note id=savehint role=status></p>'+(['fund','askfund'].includes(c.fee)||c.type==='Qualification'?'<p class=note>'+btn('free','Could this be free for you?','text')+'</p>':'')+correction(c)+prev+btn('requestFor','Request a different date or price','text','details'),'detail')
+ modal(image(c)+label(c)+'<div class=eyebrow>'+esc(c.cat+' · '+c.type+' · '+availability(c))+'</div>'+title(c.title)+'<p>'+esc(c.provider)+'</p>'+info('pin',c.loc)+info('clock',c.length+' · '+c.schedule)+(c.runs?'<h3>Start dates</h3>'+c.runs.map(r=>'<a href="'+esc(r.url)+'" target=_blank rel="noopener noreferrer" class="row"><span>'+date(r.start)+(r.end&&r.end!==r.start?' – '+date(r.end):'')+'</span><b>View at provider</b></a>').join(''):c.start&&!c.bookable?info('calendar',date(c.start)+(c.end&&c.end!==c.start?' – '+date(c.end):'')):'')+'<h3>What you’ll do</h3><p>'+esc(c.desc)+'</p><p>'+esc(c.note+note)+'</p>'+(c.original?'<p class=note>Provider title · '+esc(c.original)+'</p>':'')+(c.bookable?booking(c):'<div class=note>'+esc(ref)+' · Confirm dates, fees and places with '+esc(c.provider)+'.</div>')+'<div class=actions>'+(c.bookable?'':'<a class=primary target="_blank" rel="noopener noreferrer" href="'+esc(target)+'">'+button+'</a>')+btn('save',icon(saved[id]?'check':'save')+(saved[id]?'Saved':'Save'),'outline',id)+'</div>'+alternate+'<p class=note id=savehint role=status></p>'+(['fund','askfund'].includes(c.fee)||c.type==='Qualification'?'<p class=note>'+btn('free','Could this be free for you?','text')+'</p>':'')+correction(c)+prev+btn('requestFor','Request a different date or price','text','details'),'detail')
 }
 function about(){
  modal(title('How it works')+'<p>Start with something you want to do. Find a lesson, a workshop or a qualification in West Yorkshire. If the class you need is missing, you can join others asking for it.</p>'+btn('paths','Start your path','text')+btn('requests','Request a missing course','text')+'<h3>What counts as free?</h3><p>Free means there’s no stated tuition fee for the intended group. Check age and postcode rules, equipment and travel. Funded courses have separate eligibility checks. Volunteering is unpaid.</p>'+btn('free','Could I learn for free?','text')+'<h3>Course sources</h3><p>Handwork checks two directories when you visit. It looks for selected practical subjects and hides past start dates. Directory results may be cached for an hour. We check selected ticket pages for closure, date changes and prices. We hide dated listings after 48 hours without confirmation. Other local listings need a new review after 45 days. Enquiry listings have no confirmed place.</p>'+Object.values(live).map(s=>'<p><a target=_blank rel=noopener href="'+s.url+'">'+s.title+'</a><br><span class=note>'+esc(s.status||'Checking…')+'</span></p>').join('')+'<p>'+esc(ticketStatus)+'</p><p>Each hand-picked course shows the date we last checked it with the provider. Photographs are illustrative. The provider confirms availability, funding and enrolment.</p>'+btn('refresh','Check listings','outline')+'<h3>Who runs Handwork</h3><p>'+esc(site.owner||'Handwork is an independent guide to practical learning in West Yorkshire.')+' We are not a course provider and we don’t take payment or commission for listings.</p>'+'<h3>Suggest a course or correction</h3><p>Know a class we’ve missed, or spotted a date or price that has changed? Let us know and we’ll check it with the provider.</p>'+btn('suggest','Suggest a course or correction','text')+

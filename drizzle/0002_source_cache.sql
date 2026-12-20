@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS source_cache (
+  source TEXT PRIMARY KEY,
+  body TEXT,
+  at INTEGER,
+  checked INTEGER NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  partial INTEGER NOT NULL DEFAULT 0,
+  error TEXT
+);
