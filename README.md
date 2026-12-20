@@ -26,6 +26,14 @@ Courses, skill paths, requests, How it works and Privacy each have their own add
 
 Who runs Handwork, an optional contact email and the two Formspree forms live in src/site.js. The provider form takes enquiries from colleges and tutors (local demand, filling places, running a requested class). The learner form takes suggestions, corrections and optional "email me if this class runs" sign-ups, which are kept apart from the anonymous request counts. The Content-Security-Policy in src/_headers allows formspree.io for these.
 
+## Scheduled refresh and source alerts
+
+A Cron Trigger (`triggers` in wrangler.jsonc) runs every two hours. It reads the Leeds Adult Learning and Shipley College directories and the Eventbrite ticket pages, and saves each result in the `source_cache` table (migration 0002). Visitors get that saved copy, so they never wait on other sites; the Worker only fetches live if the saved copy is more than six hours old (three for tickets). A refresh that fails, finds no matching courses, or can't read any ticket page records the error and keeps the last good copy.
+
+`/health` reports each source: when it last updated, how many courses it found and the latest error. The Source health workflow checks it every morning and keeps one GitHub issue labelled `source-alert` open while a source has gone more than a day without a good update or a directory returns no courses. You can run the same check with `node scripts/health-check.mjs`.
+
+Directory courses that run more than once (same title, provider, place and timetable) show as one card with every start date.
+
 ## Could I learn for free?
 
 `/free` asks five questions (lives in West Yorkshire, age, work situation, kind of course, highest qualification) and gives a likely answer from the West Yorkshire Combined Authority's Adult Skills Fund rules. The logic is `fundingAnswer` in src/eligibility.js and runs entirely in the browser; nothing is sent. `fundingYear` in src/data.js records which year's rules it follows (currently August 2026 to July 2027), and `npm run review` reminds you 45 days before that year ends.

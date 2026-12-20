@@ -12,7 +12,7 @@ fs.writeFileSync('dist/app.js',app);
 const sql=fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort().flatMap(f=>fs.readFileSync('drizzle/'+f,'utf8').split('--> statement-breakpoint')).map(v=>v.trim()).filter(Boolean);
 // The Worker may only export its handler. Named exports in feed.js and ticketFeed.js are for tests,
 // and current workerd refuses to start a Worker that exports strings or plain functions.
-fs.writeFileSync('worker/index.js',(shared+'const schema='+JSON.stringify(sql)+';\n'+['request-api.js','search-api.js','feed.js','ticketFeed.js','serve.js'].map(read).join('\n')).replace(/^export (?!default\b)/gm,''));
+fs.writeFileSync('worker/index.js',(shared+'const schema='+JSON.stringify(sql)+';\n'+['request-api.js','search-api.js','feed.js','ticketFeed.js','sources.js','serve.js'].map(read).join('\n')).replace(/^export (?!default\b)/gm,''));
 
 // Shareable pages. Each address gets its own title, description, preview image and
 // structured data, so links show a proper preview and search engines can index them.

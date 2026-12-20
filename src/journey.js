@@ -30,7 +30,24 @@ function listing(c,now){
 function reviewExpiry(c){return Date.parse(c.reviewed+'T23:59:59Z')+reviewDays*24*hour}
 function ukDay(now){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London'}).format(new Date(now))}
 const gbp=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:Number.isInteger(n)?0:2}).format(n);
+// Directories list each run of a course separately. Show one card per course, with
+// every start date, when the title, provider, place and timetable are the same.
+function groupRuns(list){
+ const groups=new Map(),out=[];
+ const dated=list.filter(c=>c.source&&c.start&&!c.bookable).sort((a,b)=>a.start.localeCompare(b.start));
+ for(const c of list)if(!dated.includes(c))out.push(c);
+ for(const c of dated){
+  const key=[c.title,c.provider,c.loc,c.schedule].join('|');
+  const g=groups.get(key);
+  if(g){g.runs.push({id:c.id,start:c.start,end:c.end,url:c.url});continue}
+  const first={...c,runs:[{id:c.id,start:c.start,end:c.end,url:c.url}]};
+  groups.set(key,first);out.push(first)
+ }
+ for(const g of groups.values())if(g.runs.length<2)delete g.runs;
+ return out
+}
 function availability(c){
+ if(c.runs)return c.runs.length+' start dates';
  if(c.bookable)return c.dates.length===1?'Dated workshop':c.dates.length+' dates';
  if(c.start)return 'Listed start';
  if(c.schedule==='At your own pace')return 'On demand';

@@ -12,14 +12,17 @@ export default {async fetch(request,env){
  if(path==='/requests'||path==='/health'||path==='/searches'){
   try{await prepareDB(env.DB)}
   catch{return Response.json({error:'Storage unavailable'},{status:503})}
-  if(path==='/health')return Response.json({status:'ready',service:'handwork'},{headers:{'Cache-Control':'no-store'}});
+  if(path==='/health')return Response.json({status:'ready',service:'handwork',sources:await sourceHealth(env.DB).catch(()=>[])},{headers:{'Cache-Control':'no-store'}});
   if(path==='/searches')return handleSearches(request,env);
  return handleRequests(request,env)
  }
- if(path==='/tickets')return ticketFeed();
- if(path.startsWith('/feed/'))return feed(path.slice(6));
+ const store=env?.DB?sourceStore(env.DB):undefined;
+ if(path==='/tickets')return ticketFeed(store);
+ if(path.startsWith('/feed/'))return feed(path.slice(6),store);
  return env.ASSETS.fetch(request)
-}};
+},
+// Cron Trigger: refresh every course source in the background.
+async scheduled(event,env,ctx){ctx.waitUntil(refreshSources(env))}};
 
 // Honour single byte ranges even when static storage serves the entire movie.
 async function filmResponse(request,assets){

@@ -42,21 +42,36 @@ async function retrieve(url){
  if(!r.ok)throw Error('Source unavailable');
  return r.text();
 }
-export async function feed(src){
- if(!['leeds','shipley'].includes(src))return new Response('Unknown source',{status:404});
- let cached=memory.get(src);
- if(cached && Date.now()-cached.at<3600000)return Response.json(cached);
- try{
+// Fetch and parse one directory. Throws if the directory can't be read.
+export async function collect(src){
  let list=[],pages=1,partial=false;
  if(src==='leeds'){
- const first=await retrieve(leeds);list=parseLeeds(first);
- pages=Math.max(1,...[...first.matchAll(/href="\/courses\?page=(\d+)"/g)].map(x=>+x[1]));
- let more=await Promise.allSettled(Array.from({length:Math.min(pages,8)-1},(_,i)=>retrieve(leeds+'?page='+(i+2)).then(parseLeeds)));
- for(const p of more){if(p.status==='fulfilled')list.push(...p.value);else partial=true}
- if(pages>8)partial=true;
+  const first=await retrieve(leeds);list=parseLeeds(first);
+  pages=Math.max(1,...[...first.matchAll(/href="\/courses\?page=(\d+)"/g)].map(x=>+x[1]));
+  const more=await Promise.allSettled(Array.from({length:Math.min(pages,8)-1},(_,i)=>retrieve(leeds+'?page='+(i+2)).then(parseLeeds)));
+  for(const p of more){if(p.status==='fulfilled')list.push(...p.value);else partial=true}
+  if(pages>8)partial=true;
  }else list=parseShipley(await retrieve(shipley));
- const result={at:Date.now(),partial,list:[...new Map(list.map(c=>[c.id,c])).values()]};
- memory.set(src,result);
- return Response.json(result,{headers:{'Cache-Control':'private, max-age=900'}});
- }catch{return Response.json({error:true},{status:503})}
+ return {at:Date.now(),partial,list:[...new Map(list.map(c=>[c.id,c])).values()]};
+}
+// Serve a directory from this isolate's copy (up to an hour old), then from the copy the
+// scheduled refresh saved (up to six hours old). Only fetch the directory live if neither is
+// recent, and fall back to the saved copy if that fails. store is optional; tests run without it.
+export async function feed(src,store){
+ if(!['leeds','shipley'].includes(src))return new Response('Unknown source',{status:404});
+ const cached=memory.get(src);
+ if(cached&&Date.now()-cached.at<3600000)return Response.json(cached);
+ const saved=await store?.read(src).catch(()=>null);
+ if(saved&&Date.now()-saved.at<6*3600000){memory.set(src,saved);return Response.json(saved,{headers:{'Cache-Control':'private, max-age=900'}})}
+ try{
+  const result=await collect(src);
+  // An empty page usually means the directory changed or failed. Keep showing the last good copy.
+  if(!result.list.length&&saved)return Response.json(saved);
+  memory.set(src,result);
+  if(result.list.length)await store?.save(src,result).catch(()=>{});
+  return Response.json(result,{headers:{'Cache-Control':'private, max-age=900'}});
+ }catch{
+  if(saved)return Response.json(saved);
+  return Response.json({error:true},{status:503})
+ }
 }

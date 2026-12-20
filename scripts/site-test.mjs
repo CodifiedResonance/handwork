@@ -113,3 +113,18 @@ assert.deepEqual(pageOf('/free'),{page:'free'});
 const july=report('2027-07-01');
 assert.match(july.out,/Funding rules/);
 console.log('Free-course check: '+combos+' answer combinations, funding rules and review reminder passed.');
+
+// Repeated runs of a directory course become one card with every start date.
+{
+ const m=new Function('tickets','initial',['choices.js','data.js','location.js','paths.js','journey.js'].map(src).join('\n')+'\nconst ticketRecords={};return {groupRuns,enrich,availability}')(tickets,[]);
+ const initial=JSON.parse(src('initial.json')).map(m.enrich);
+ const grouped=m.groupRuns(initial);
+ const woodwork=grouped.filter(c=>c.title==='Creative Woodwork for Wellbeing');
+ assert.equal(woodwork.length,1);
+ assert.deepEqual(woodwork[0].runs.map(r=>r.start),['2027-01-18','2027-02-22']);
+ assert.equal(woodwork[0].start,'2027-01-18');
+ assert.equal(m.availability(woodwork[0]),'2 start dates');
+ assert.equal(grouped.length,initial.length-1);
+ assert(grouped.filter(c=>c.title!=='Creative Woodwork for Wellbeing').every(c=>!c.runs));
+ console.log('Repeated course runs grouped into one card.');
+}
