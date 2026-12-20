@@ -1,3 +1,4 @@
+// When the saved directory listings in initial.json and the default ticket records were last checked.
 const checkedAt=Date.parse('2026-12-18T23:54:00Z');
 const hour=3600000;
 function ticketDates(id,records,now=Date.now()){
@@ -22,9 +23,11 @@ function listing(c,now){
  }
  if(c.start&&c.start<=ukDay(now))return null;
  if(c.until&&c.until<ukDay(now))return null;
- if(!c.source&&c.schedule!=='At your own pace'&&now>checkedAt+45*24*hour)return null;
+ if(!c.source&&c.schedule!=='At your own pace'&&now>reviewExpiry(c))return null;
  return c
 }
+// A hand-picked listing stays up until the end of its review window (UK end of day).
+function reviewExpiry(c){return Date.parse(c.reviewed+'T23:59:59Z')+reviewDays*24*hour}
 function ukDay(now){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London'}).format(new Date(now))}
 const gbp=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:Number.isInteger(n)?0:2}).format(n);
 function availability(c){

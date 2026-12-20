@@ -1,5 +1,11 @@
 const college='https://www.lcb.ac.uk/courses/';
 const lcb='Leeds College of Building',recycle='Leeds Wood Recycling',north='North Street Campus, Leeds',south='South Bank Campus, Leeds';
+// The date each hand-picked listing was last checked against the provider's own page.
+// When you re-check a listing, update its date here. Local and dated listings are hidden
+// reviewDays after this date. Self-paced online guides stay up but are flagged for review
+// after onlineReviewDays. Run `npm run review` to see what is due.
+const reviewDays=45,onlineReviewDays=180;
+const reviewedOn={joint:'2026-12-18',patch:'2026-12-18',grow:'2026-12-18',sew:'2026-12-18',salvage:'2026-12-18',stand:'2026-12-18',site:'2026-12-18',tools:'2026-12-18',shelf:'2026-12-18',tools2:'2026-12-18',swift:'2026-12-18',zip:'2026-12-18',join:'2026-12-18',plaster:'2026-12-18',paint:'2026-12-18',weld:'2026-12-18',pipes:'2026-12-18'};
 const catalog=[
 ['joint','Woodworking for Beginners','Woodwork',0,'Common Woodworking','Online','12 steps','At your own pace','free','Course','Cut a housing joint, the kind that holds a shelf in a bookcase. Paul Sellers takes you from two pieces of wood to a fitted joint.','The lessons are free. You’ll need wood, marking tools and chisels. Check the materials list before buying anything.','https://commonwoodworking.com/courses/housing-dado/'],
 ['patch','Repair a Puncture','Bike repair',1,'Handwork','Online','1 min film','At your own pace','free','Video guide','Find the leak, apply a patch and check that your tube holds air. Start with a standard butyl inner tube already out of the wheel.','Follow your kit’s drying and pressing times. The film speeds these up.','https://www.parktool.com/en-us/blog/repair-help/inner-tube-repair'],
@@ -18,7 +24,9 @@ const catalog=[
 ['paint','Painting & Decorating · Level 1 Award','Construction',5,lcb,north,'9 weeks','Regular intakes',325,'Qualification','Prepare walls and woodwork, apply paint and check the finish in a college workshop.','For adults aged 19+. Check the award timetable and whether a further qualification would suit the work you want.',college+'painting-decorating-level-1-2-skill-start/'],
 ['weld','Welding Skills · Level 1','Welding',9,lcb,south,'Up to 8 weeks','Day or evening',500,'Qualification','Choose a process to practise in a supervised workshop. The college offers MIG, TIG, manual metal arc and oxyacetylene options.','Price per welding option. A basic skills assessment is required. Check dates and protective equipment with the college.',college+'welding-skills-level-1/'],
 ['pipes','Plumbing · Level 1','Plumbing',6,lcb,south,'1 year','Evenings · Sep 2027','check','Qualification','Build basic pipework skills on an evening programme combining an award and a certificate.','The college lists £325 for the award and £1,410 for the certificate, with a reduction after the award. Ask for the full combined 2027 fee before enrolling.',college+'plumbing-level-1-award-certificate/','2027-09-30']
-].map(([id,title,cat,pic,provider,loc,length,schedule,fee,type,desc,note,url,until])=>({id,title,cat,pic,provider,loc,length,schedule,fee,type,desc,note,url:url||tickets.find(t=>t.group===id).url,until,bookable:!url}));
+].map(([id,title,cat,pic,provider,loc,length,schedule,fee,type,desc,note,url,until])=>({id,title,cat,pic,provider,loc,length,schedule,fee,type,desc,note,url:url||tickets.find(t=>t.group===id).url,until,bookable:!url,reviewed:reviewedOn[id]}));
+const photoById={join:'join',zip:'zip',shelf:'shelf',swift:'swift',grow:11,'BT2627EBC004.5675':'taster','BT2627HWB006.5610':8,'BT2627HWB007.5674':8};
+const photoKey=c=>Object.hasOwn(photoById,c.id)?photoById[c.id]:Number(c.pic);
 const detailMap={
  'joint':'How to Make a Housing Dado',
  'BT2627EBC004.5675':{desc:'Spend a day at Hollybush learning basic woodwork and working outdoors.'},

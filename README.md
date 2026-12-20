@@ -6,7 +6,7 @@ Practical learning in West Yorkshire. The course board, project paths, Saturday 
 
 Connect this repository in Workers Builds. Use the repository root, production branch main, build command `npm run build` and deploy command `npx wrangler deploy`. The Wrangler build hook also builds the app if the build field is blank. Use Node 22.14+ and Wrangler 4.45 or newer. No application API keys are required.
 
-Wrangler provisions the DB binding. The request handler sets up the tables and indexes on first use. Keep the same Worker and binding for future releases. Run `npm test` before release. Verify /health, the two feeds and a create / edit / withdraw cycle after deployment.
+Wrangler provisions the DB binding. The request handler sets up the tables and indexes on first use. Keep the same Worker and binding for future releases. Run `npm test` before release (GitHub Actions also runs it on every push and pull request). Verify /health, the two feeds, a create / edit / withdraw cycle and one course address such as /courses/joint after deployment.
 
 ## Learner data
 
@@ -14,4 +14,20 @@ Course requests are scoped to a browser using a secure HTTP-only cookie. Clearin
 
 ## Catalogue
 
-Edit src/data.js and src/tickets.json for reviewed courses. Directory and ticket checks run on visits. Review the fallback listings before updating checkedAt in src/journey.js. Keep photos in assets. The generated dist directory and Worker entry point are build outputs.
+Edit src/data.js and src/tickets.json for reviewed courses. Directory and ticket checks run on visits. Keep photos in assets. The generated dist directory and Worker entry point are build outputs.
+
+Each hand-picked course has its own review date in `reviewedOn` in src/data.js. Local and dated listings are hidden 45 days after that date; self-paced online guides are flagged after 180 days. When you re-check a listing with the provider, update its date. `checkedAt` in src/journey.js now only covers the saved directory fallback in src/initial.json and the default ticket records.
+
+Run `npm run review` to see what is hidden, due in the next 14 days, or running out of ticket dates. The Listing review workflow runs the same report every Monday and keeps one GitHub issue labelled `listing-review` up to date.
+
+## Pages and addresses
+
+Courses, skill paths, requests, How it works and Privacy each have their own address (`/courses/<id>`, `/paths/<id>`, `/course-requests`, `/about`, `/privacy`). The build writes a page for each with its own title, description, preview image and structured data, plus sitemap.xml and robots.txt. Directory courses that appear after the build fall back to the main page, and the app opens the right panel from the address.
+
+Set the owner and contact details in src/site.js before launch. The build prints a warning until both are filled in.
+
+## Searches that find nothing
+
+When a search matches no course at all, the browser sends the cleaned search words to `/searches` once per visit. The Worker counts them by day in the `search_misses` table and deletes counts after 12 months. Nothing about the searcher is stored. To see what people are looking for:
+
+`npx wrangler d1 execute DB --remote --command "SELECT term, SUM(count) AS searches FROM search_misses GROUP BY term ORDER BY searches DESC LIMIT 50"`

@@ -1,0 +1,33 @@
+name: Listing review
+# Every Monday morning, list hand-picked courses and ticket dates that need checking.
+# Opens (or updates) one issue labelled listing-review, and closes it when nothing is due.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Build report
+        run: node scripts/review-check.mjs > review.md
+      - name: Open, update or close the review issue
+        run: |
+          gh label create listing-review --color E44717 --description "Course listings due for a check" --force
+          issue=$(gh issue list --label listing-review --state open --json number --jq '.[0].number')
+          if [ -s review.md ]; then
+            if [ -n "$issue" ]; then gh issue edit "$issue" --body-file review.md
+            else gh issue create --title "Handwork listings to review" --label listing-review --body-file review.md; fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "All listings are current."
+          fi

@@ -239,3 +239,4 @@ button:disabled{opacity:.64;cursor:wait}
 dialog:has(.film){width:min(810px,96vw)}
 .panel .film{display:block;border:0;width:100%;aspect-ratio:16/9;background:#201f1c;border-radius:9px}
 @media(max-width:600px){.panel .film{margin-inline:-21px;width:calc(100% + 42px);border-radius:0}}
+.links{display:flex;gap:20px;flex-wrap:wrap}.links a{color:var(--grey);text-decoration:underline;text-underline-offset:3px}
