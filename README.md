@@ -24,7 +24,7 @@ Run `npm run review` to see what is hidden, due in the next 14 days, or running 
 
 Courses, skill paths, requests, How it works and Privacy each have their own address (`/courses/<id>`, `/paths/<id>`, `/course-requests`, `/about`, `/privacy`). The build writes a page for each with its own title, description, preview image and structured data, plus sitemap.xml and robots.txt. Directory courses that appear after the build fall back to the main page, and the app opens the right panel from the address.
 
-Set the owner and contact details in src/site.js before launch. The build prints a warning until both are filled in.
+Who runs Handwork, an optional contact email and the two Formspree forms live in src/site.js. The provider form takes enquiries from colleges and tutors (local demand, filling places, running a requested class). The learner form takes suggestions, corrections and optional "email me if this class runs" sign-ups, which are kept apart from the anonymous request counts. The Content-Security-Policy in src/_headers allows formspree.io for these.
 
 ## Searches that find nothing
 

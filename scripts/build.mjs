@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 const read=f=>fs.readFileSync('src/'+f,'utf8');
 const shared=read('choices.js')+'\nconst tickets='+read('tickets.json')+';\n';
-const app=shared+read('site.js')+'\nconst initial='+read('initial.json')+';\n'+['data.js','paths.js','location.js','journey.js','demand.js','app.js','router.js'].map(read).join('\n');
+const app=shared+read('site.js')+'\nconst initial='+read('initial.json')+';\n'+['data.js','paths.js','location.js','journey.js','demand.js','forms.js','app.js','router.js'].map(read).join('\n');
 new Function(app);
 fs.mkdirSync('worker',{recursive:true});
 fs.rmSync('dist',{recursive:true,force:true});
@@ -19,7 +19,7 @@ fs.writeFileSync('worker/index.js',(shared+'const schema='+JSON.stringify(sql)+'
 // The app reads the address and opens the matching panel.
 const model=new Function('tickets','initial',read('choices.js')+'\n'+read('site.js')+'\n'+read('data.js')+'\n'+read('paths.js')+'\nreturn {site,catalog,enrich,photoKey,projects}')(JSON.parse(read('tickets.json')),JSON.parse(read('initial.json')));
 const {site,catalog,enrich,photoKey,projects}=model;
-if(!site.owner||!site.contact)console.warn('Warning: add owner and contact details in src/site.js before launch.');
+if(!site.owner||!site.forms?.provider||!site.forms?.learner)console.warn('Warning: add the owner and both forms in src/site.js before launch.');
 const attr=x=>String(x??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const clip=(t,n=158)=>t.length>n?t.slice(0,t.lastIndexOf(' ',n-1))+'…':t;
 const template=read('index.html');
@@ -40,6 +40,8 @@ const pages=[{...defaults,data:{'@context':'https://schema.org','@type':'WebSite
  {path:'/paths',title:'Skill paths · Handwork',description:'Pick a first project — a shelf, a seam, a nest box, a puncture — and find the class that teaches it in West Yorkshire.',image:'shelf'},
  {path:'/about',title:'How Handwork works',description:'Where Handwork’s courses come from, what counts as free, how listings are checked and how to suggest a course.',image:'hero'},
  {path:'/privacy',title:'Privacy · Handwork',description:'What Handwork stores, why, and for how long. No adverts and no tracking cookies.',image:'hero'},
+ {path:'/providers',title:'For course providers · Handwork',description:'See how many people in each West Yorkshire district want a practical class, fill places on an existing course, or run a class a group has asked for.',image:'join'},
+ {path:'/suggest',title:'Suggest a course or correction · Handwork',description:'Tell Handwork about a practical class in West Yorkshire that isn’t listed, or a date, price or link that has changed.',image:'shelf'},
  {path:'/course-requests',title:'Course requests · Handwork',description:'Ask for a practical class at a time and price that suit you. When enough people in a district want the same class, Handwork takes it to a local provider.',image:'join'}];
 const courseFee=c=>typeof c.fee==='number'?{'@type':'Offer',price:c.fee,priceCurrency:'GBP',category:'Paid'}:c.fee==='free'?{'@type':'Offer',price:0,priceCurrency:'GBP',category:'Free'}:undefined;
 const courses=[...catalog,...JSON.parse(read('initial.json'))].map(enrich);

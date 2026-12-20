@@ -240,3 +240,7 @@ dialog:has(.film){width:min(810px,96vw)}
 .panel .film{display:block;border:0;width:100%;aspect-ratio:16/9;background:#201f1c;border-radius:9px}
 @media(max-width:600px){.panel .film{margin-inline:-21px;width:calc(100% + 42px);border-radius:0}}
 .links{display:flex;gap:20px;flex-wrap:wrap}.links a{color:var(--grey);text-decoration:underline;text-underline-offset:3px}
+.panel input:not([type]),.panel input[type=text],.panel input[type=email],.panel input[type=tel],.panel textarea{border:1px solid #cbc9bf;width:100%;border-radius:7px;padding:13px;background:white;font:inherit}
+.panel textarea{resize:vertical;min-height:7em}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#sendform .fill{margin-top:22px}
