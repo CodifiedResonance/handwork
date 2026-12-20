@@ -1,5 +1,15 @@
 # Handwork
 
+## Parked
+
+Handwork is parked (December 2026). Every address on handwork.uk returns 404, the scheduled refresh is off, and the Listing review and Source health workflows are disabled. The code, D1 data and Formspree forms are untouched.
+
+To bring it back:
+
+1. In wrangler.jsonc, set `PAUSED` to `"false"`, put the cron back to `["17 */2 * * *"]`, and restore the `run_worker_first` list noted there.
+2. Re-enable the two workflows: `gh workflow enable listing-review.yml` and `gh workflow enable source-health.yml`.
+3. Merge to main and check `/health` after the next refresh. Hand-picked listings past their review date will be hidden until re-checked (`npm run review`).
+
 Practical learning in West Yorkshire. The course board, project paths, Saturday planner and local course requests run on Cloudflare Workers with static assets and D1.
 
 ## Deployment

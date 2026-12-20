@@ -6,7 +6,12 @@ async function prepareDB(db){
   ready.add(db)
  }
 }
+// Handwork is parked while PAUSED is "true" (vars in wrangler.jsonc): every address returns 404
+// and the scheduled refresh does nothing. To bring it back, see "Parked" in the README.
+const parked=env=>env?.PAUSED==='true';
+const gone=()=>new Response('Not found',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
 export default {async fetch(request,env){
+ if(parked(env))return gone();
  const path=new URL(request.url).pathname;
  if(path==='/bicycle-repair/repair.mp4')return filmResponse(request,env.ASSETS);
  if(path==='/requests'||path==='/health'||path==='/searches'){
@@ -22,7 +27,7 @@ export default {async fetch(request,env){
  return env.ASSETS.fetch(request)
 },
 // Cron Trigger: refresh every course source in the background.
-async scheduled(event,env,ctx){ctx.waitUntil(refreshSources(env))}};
+async scheduled(event,env,ctx){if(!parked(env))ctx.waitUntil(refreshSources(env))}};
 
 // Honour single byte ranges even when static storage serves the entire movie.
 async function filmResponse(request,assets){
