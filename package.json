@@ -1,0 +1,12 @@
+{
+  "name":"handwork",
+  "private":true,
+  "version":"1.0.0",
+  "type":"module",
+  "scripts":{
+    "build":"node scripts/build.mjs",
+    "test":"npm run build && node scripts/test.mjs && node scripts/paths-test.mjs && node scripts/demand-test.mjs",
+    "deploy":"npx wrangler deploy",
+    "dev":"npx wrangler dev"
+  }
+}

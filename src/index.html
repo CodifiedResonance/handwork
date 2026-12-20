@@ -1,0 +1,22 @@
+<!doctype html><html lang=en-GB><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Handwork — Practical courses in West Yorkshire</title><meta name=description content="Explore free and funded courses, workshops and practical ways into a trade in West Yorkshire and online."><link rel=icon href="/icon.svg"><link rel=stylesheet href="/style.css"></head>
+<body><header><div class="wrap bar"><a class=brand href="/"><img width=39 height=42 src="/icon.svg" alt="">Handwork</a>
+<nav><button class=active data-action="browse">Courses</button><button data-action="paths">Skill paths</button><button data-action="requests">Course requests</button><button data-action="about">How it works</button></nav>
+<div class=right><button class=local data-action="place"><i data-icon=pin></i><span id=locationName>West Yorkshire</span><i data-icon=down></i></button><button class=saved data-action="saved"><i data-icon=save></i>Saved<span id=count></span></button><button id=menu data-action="menu" aria-label="Menu"><i data-icon=menu></i></button></div></div></header>
+<main>
+<div class=paper><section class="wrap hero"><div class=lead>
+<h1>Learn with<br>your <em>hands.</em></h1>
+<p>Find practical courses and workshops to start a new career or pick up a skill for life.</p>
+<form id=search><i data-icon=search></i><input type=search aria-label="Search courses" id=query autocomplete=off placeholder="Carpentry, plumbing, gardening…" maxlength=100><button class=primary>Search</button></form>
+<div class=invitation>Not sure where to start? <button data-action=journey id=begin>Build my journey</button></div>
+</div><img class=heroimg src="/hero.webp" alt="A carpenter working at a bench against the Yorkshire skyline"></section></div>
+<section class="wrap board" id=board>
+<div class=boardhead><h2>Course board <span id=total></span></h2><div class=order><span>Sort by</span><div class=select><select id=sort aria-label="Sort courses"><option value=cost>Free first</option><option value=date>Starting soon</option><option value=title>Course name</option></select><i data-icon=down></i></div></div></div>
+<div class=tools><div id=chips></div><button id=filters data-action="filters"><i data-icon=sliders></i>Filters<span id=fcount></span></button></div>
+<div id=summary aria-live=polite></div><div class=grid id=grid></div>
+<section class=want id=need><div><h3>Can’t find the right course?</h3><p>Tell us what you’d like to learn and when you’re free.</p></div><div class=rqbuttons><button data-action="requestFor" class=primary>Request a course</button><button data-action=requests class=text>View local groups</button></div></section>
+<div class=footnote><span id=feedstatus aria-live=polite>Checking course directories…</span><button data-action=about>Sources &amp; updates</button></div>
+</section>
+</main>
+<footer><div class="wrap bottom"><a class=brand href="/"><img width=30 height=32 src="/icon.svg" alt="">Handwork</a><span>West Yorkshire</span><button data-action="paths">Start your path</button></div></footer>
+<dialog id=dialog aria-labelledby=heading><button class=close data-action=close aria-label="Close"><i data-icon=close></i></button><div id=inside></div></dialog><div id=toast role=status></div>
+<script src="/app.js"></script></body></html>

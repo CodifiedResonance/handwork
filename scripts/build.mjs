@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+const read=f=>fs.readFileSync('src/'+f,'utf8');
+const shared=read('choices.js')+'\nconst tickets='+read('tickets.json')+';\n';
+const app=shared+'const initial='+read('initial.json')+';\n'+['data.js','paths.js','location.js','journey.js','demand.js','app.js'].map(read).join('\n');
+new Function(app);
+fs.mkdirSync('worker',{recursive:true});
+fs.mkdirSync('dist',{recursive:true});
+fs.cpSync('assets','dist',{recursive:true});
+for(const name of ['style.css','index.html','icon.svg','_headers'])fs.copyFileSync('src/'+name,'dist/'+name);
+fs.writeFileSync('dist/app.js',app);
+const sql=fs.readFileSync('drizzle/0000_handwork_requests.sql','utf8').split('--> statement-breakpoint').map(v=>v.trim()).filter(Boolean);
+fs.writeFileSync('worker/index.js',shared+'const schema='+JSON.stringify(sql)+';\n'+['request-api.js','feed.js','ticketFeed.js','serve.js'].map(read).join('\n'));
+console.log('Handwork static assets and Worker built');
