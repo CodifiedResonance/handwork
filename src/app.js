@@ -117,10 +117,19 @@ function details(id,day){
  const src=Object.values(live).find(x=>x.title===c.source);
  const fresh=src?.data?.list.some(x=>x.id===id);
  const ref=fresh?'Directory checked '+stamp(src.data.at):'Reviewed 18 Dec 2026';
- const tutorial={joint:['n3e6Ba6IfhM','Paul Sellers'],sew:['IGITrkYdjJs','Made to Sew']}[id];
- const alternate=tutorial?'<p class=note><a target="_blank" rel="noopener noreferrer" href="'+esc(c.url)+'">Full course on the provider’s website</a></p>':'';
  const related=projectForCourse(c);
  const prev=last==='journey'?btn('showplan','Back to my journey','text'):last==='saved'?btn('saved','Back to saved','text'):last.startsWith('path:')?btn('path','Back to skill path','text',last.slice(5)):related?btn('path','Skill path · '+esc(related.title),'text',related.id):btn('paths','Skill paths','text');
+ if(id==='patch'){
+  const player='<iframe class="film" title="Patch a puncture with Handwork" src="/bicycle-repair/" allow="fullscreen" allowfullscreen></iframe>';
+  const save=btn('save',icon(saved[id]?'check':'save')+(saved[id]?'Saved':'Save'),'outline',id);
+  modal('<div class=eyebrow>Bike repair · Free</div>'+title(c.title)+'<p>Handwork · 1 min film</p>'+player+
+    '<p>Choose <strong>Step by step</strong> to pause after each instruction.</p><p>'+esc(c.desc)+'</p><p class=note>'+esc(c.note)+'</p>'+
+    '<div class=actions><a class=primary href="/bicycle-repair/" target="_blank" rel="noopener">Open larger player</a>'+save+'</div><p class=note id=savehint role=status></p>'+
+    '<p class=note><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Read Park Tool’s written guide</a></p>'+prev+btn('requestFor','Request a local workshop','text','details'),'detail');
+  return
+ }
+ const tutorial={joint:['n3e6Ba6IfhM','Paul Sellers'],sew:['IGITrkYdjJs','Made to Sew']}[id];
+ const alternate=tutorial?'<p class=note><a target="_blank" rel="noopener noreferrer" href="'+esc(c.url)+'">Full course on the provider’s website</a></p>':'';
  const note=c.provider===recycle&&c.bookable?' Adult workshop. '+(c.id==='shelf'?'':'Tools supplied. '):'';
  const target=tutorial?'https://www.youtube.com/watch?v='+tutorial[0]:c.url;
  const button=tutorial?'Watch lesson':c.schedule==='At your own pace'?'Open guide':c.provider===lcb?'Check next intake':c.start?'Check places':'View at provider';
@@ -144,7 +153,7 @@ async function refresh(){
  }));
  await workshopCheck;
  refresh.busy=false;render();
- if(dialog.open){if(view==='form')$('filterform').dispatchEvent(new Event('change'));if(view==='about')about();if(view==='detail')details(openCourse.id);if(view==='journey')showJourney();if(view==='saved')shortlist();if(view.startsWith('path:'))showPath(view.slice(5))}
+ if(dialog.open){if(view==='form')$('filterform').dispatchEvent(new Event('change'));if(view==='about')about();if(view==='detail'&&openCourse.id!=='patch')details(openCourse.id);if(view==='journey')showJourney();if(view==='saved')shortlist();if(view.startsWith('path:'))showPath(view.slice(5))}
 
  const n=Object.values(live).filter(s=>s.ok).length;
  $('feedstatus').textContent=['Using saved directory listings and hand-picked courses.','One directory updated. Includes saved and hand-picked courses.','Two directories updated. Includes hand-picked courses.'][n]+' Check places with providers.'
@@ -160,7 +169,7 @@ function reset(){category=cats[0];q='';$('query').value='';filters={};$('sort').
 $('sort').onchange=render;
 $('search').onsubmit=e=>{e.preventDefault();q=$('query').value.trim();render();browse()};
 $('query').oninput=()=>{q=$('query').value.trim();render()};
-dialog.onclose=()=>{view='';last=''};
+dialog.onclose=()=>{dialog.querySelector('.film')?.remove();view='';last=''};
 dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-action]');if(!b)return;
